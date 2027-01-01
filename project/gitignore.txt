@@ -1,0 +1,14 @@
+# Output of tools and checks, made again at any time
+.work/
+__pycache__/
+*.pyc
+*.tmp
+*.log
+
+# Secrets never go into git
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
