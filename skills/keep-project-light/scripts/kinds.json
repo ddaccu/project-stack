@@ -1,0 +1,13 @@
+{
+  "any": {"name": "any project", "ignore": [".work/", "__pycache__/", "*.py[cod]", "*.log", "*.tmp", ".DS_Store", "Thumbs.db", "desktop.ini", ".env", ".env.*", "!.env.example", ".claude/settings.local.json"]},
+  "unreal": {"name": "Unreal Engine", "marks": ["*.uproject"], "ignore": ["Binaries/", "Intermediate/", "Saved/", "DerivedDataCache/", ".vs/", "*.sln", "*.suo", "*.VC.db", "*.opensdf"]},
+  "unity": {"name": "Unity", "marks": ["ProjectSettings/ProjectVersion.txt"], "ignore": ["/[Ll]ibrary/", "/[Tt]emp/", "/[Oo]bj/", "/[Bb]uild/", "/[Bb]uilds/", "/[Ll]ogs/", "/[Uu]ser[Ss]ettings/", "*.csproj", "*.sln", "*.unitypackage", ".vs/"]},
+  "godot": {"name": "Godot", "marks": ["project.godot"], "ignore": [".godot/", "export_credentials.cfg", "*.translation"]},
+  "ios": {"name": "iPhone or Mac app", "marks": ["*.xcodeproj", "*.xcworkspace"], "ignore": ["DerivedData/", "xcuserdata/", "*.xcresult", ".build/", "*.ipa", "*.dSYM.zip"]},
+  "web": {"name": "website or web app", "marks": ["package.json"], "ignore": ["node_modules/", "/dist/", "/build/", "/.next/", "/out/", ".vite/", "/coverage/", "/test-results/", "/playwright-report/", "*.tsbuildinfo"]},
+  "blender": {"name": "Blender", "marks": ["*.blend"], "weak": true, "ignore": ["*.blend[0-9]", "*.blend[0-9][0-9]", "blendcache_*/", "/renders/"]},
+  "simulation": {"name": "simulation or research", "marks": [], "ignore": ["/results/", "*.vtk", "*.vtu", "*.h5", "*.hdf5", "*.npy", "*.npz"]},
+  "cpp": {"name": "C++ with CMake", "marks": ["CMakeLists.txt"], "weak": true, "ignore": ["/build/", "/build-*/", "/cmake-build-*/", "CMakeUserPresets.json", "compile_commands.json"]},
+  "rust": {"name": "Rust", "marks": ["Cargo.toml"], "weak": true, "ignore": ["target/"]},
+  "python": {"name": "Python", "marks": ["pyproject.toml", "requirements.txt", "setup.py"], "weak": true, "ignore": [".venv/", "venv/", "*.egg-info/", ".pytest_cache/", ".ruff_cache/", ".mypy_cache/", ".ipynb_checkpoints/", "/dist/", "/build/"]}
+}

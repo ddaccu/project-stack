@@ -1,9 +1,9 @@
 """How well the cache works, read from the logs that Claude Code and Codex keep on this computer. Sends nothing anywhere.
 
-  python tools/cache.py                this project, last 7 days
-  python tools/cache.py --days 1
-  python tools/cache.py --all          every project
-  python tools/cache.py --self-test
+  python cache.py [--here folder]    this project, last 7 days
+  python cache.py --days 1
+  python cache.py --all          every project
+  python cache.py --self-test
 
 hit      share of everything the model read that came from the cache. Healthy work on one task: above 90%, long tasks 95%.
 calls    how often the model was asked. Every call reads the whole chat again, so this number drives the cost.
@@ -20,7 +20,6 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
 LOGS = {"claude": Path.home()/".claude/projects", "codex": Path.home()/".codex/sessions"}
 BIG = 20000         # a smaller chat that is read anew costs next to nothing
 
@@ -167,4 +166,5 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(not self_test())
     days = float(sys.argv[sys.argv.index("--days")+1]) if "--days" in sys.argv else 7
-    report(LOGS, time.time()-days*86400, None if "--all" in sys.argv else ROOT)
+    here = Path(sys.argv[sys.argv.index("--here")+1] if "--here" in sys.argv else ".").resolve()
+    report(LOGS, time.time()-days*86400, None if "--all" in sys.argv else here)

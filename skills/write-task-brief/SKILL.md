@@ -1,9 +1,9 @@
 ---
-name: living-brief
+name: write-task-brief
 description: Turns a raw wish into a short brief for a building agent (Codex, Claude Code, Antigravity) that is exact about the goal and the end, and free about the way. Use when the user wants a prompt, a task or a queue of tasks for another agent or a fresh chat, says "напиши промпт", "сделай задание", "поставь в очередь", "write a brief", or complains that results come out correct but lifeless, generic or over-specified. Not for a small fix you can simply do yourself.
 ---
 
-# Living brief
+# A living brief
 
 A builder follows what it is given. A list of requirements comes back as a list of requirements, built. A wish with its feeling, one worry, one good example and a clear end comes back as something with a character of its own.
 

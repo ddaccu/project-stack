@@ -1,6 +1,0 @@
-#!/bin/sh
-# Fast checks of the files in this commit. Switch on once per copy: git config core.hooksPath .githooks
-# Which checks run is written in tools/checks.json, rows with "when": "commit". The full run: python tools/check.py
-cd "$(git rev-parse --show-toplevel)" || exit 1
-py=python; command -v python > /dev/null || py=python3
-"$py" tools/check.py --staged || { echo ""; echo "Commit stopped. The lines above say what to repair."; exit 1; }

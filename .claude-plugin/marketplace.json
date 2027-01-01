@@ -1,0 +1,14 @@
+{
+  "name": "project-stack",
+  "description": "Feels what you really want, finds the natural stages of any task and builds it to the end. A compass for the agent, not a route: apps, games, websites, 3D scenes, simulations, anything.",
+  "owner": {
+    "name": "ddaccu"
+  },
+  "plugins": [
+    {
+      "name": "project-stack",
+      "source": "./",
+      "description": "Feels what you really want, finds the natural stages of any task and builds it to the end. A compass for the agent, not a route: apps, games, websites, 3D scenes, simulations, anything."
+    }
+  ]
+}
