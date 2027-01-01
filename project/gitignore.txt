@@ -5,6 +5,8 @@ __pycache__/
 *.tmp
 *.log
 
+# Add the output folders of your engine or framework here.
+
 # Secrets never go into git
 .env
 .env.*

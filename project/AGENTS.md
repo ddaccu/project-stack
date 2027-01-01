@@ -14,7 +14,7 @@ Read at the start of every chat, so it stays short and changes rarely. State and
 ## Commands
 - Start: `<command>`
 - Check: `python tools/check.py`, one part with `--only <name>`
-- Cache and calls: `python tools/cache.py`
+- What costs tokens: `python tools/cache.py` (chats), `python tools/weight.py` (files)
 
 ## How to work
 1. One cause or one topic per task, one chat per task.

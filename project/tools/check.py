@@ -106,7 +106,13 @@ def run(row, root):
         good, said = False, f"Still running after {row.get('limit', 600)} s, counted as hung."
     took = time.monotonic()-start
     lines = [l for l in said.splitlines() if l.strip()]
-    print("\n".join([f"  {'ok    ' if good else 'FAILED'} {row['name']}  {took:.1f} s"]+[f"         {l}" for l in ([] if good else lines[-25:])]), flush=True)
+    show = [l for l in lines if l.startswith("NOTE")] if good else lines[-25:]
+    if not good and len(lines) > 25:
+        log = root/".work"/f"check_{re.sub(r'[^a-zA-Z0-9]+', '_', row['name'])}.log"
+        log.parent.mkdir(exist_ok=True)
+        log.write_text(said, encoding="utf-8")
+        show.insert(0, f"{len(lines)-25} more lines stand in .work/{log.name}")
+    print("\n".join([f"  {'ok    ' if good else 'FAILED'} {row['name']}  {took:.1f} s"]+[f"         {l}" for l in show]), flush=True)
     return good
 
 
@@ -173,6 +179,12 @@ def main():
     staged = git(ROOT, "diff", "--cached", "--name-only") if a.staged else None
     changed = git(ROOT, "diff", "--name-only", a.since)+git(ROOT, "ls-files", "--others", "--exclude-standard") if a.since else None
     rows = choose(load(ROOT), staged, changed, a.all, [n.strip() for n in a.only.split(",") if n.strip()])
+    if staged:
+        # The scripts read the folder, not the commit. Where the two differ they would praise the wrong file.
+        both = [p for p in git(ROOT, "diff", "--name-only") if p in staged and any(re.search(r.get("files", ""), p) for r in rows)]
+        if both:
+            print("FAILED: changed again after git add, so the checks would read another version than the commit:\n  "+"\n  ".join(both))
+            return False
     if a.plan:
         print("\n".join(f"  {r['name']}: {r['run']}" for r in rows) or "  nothing")
         return True

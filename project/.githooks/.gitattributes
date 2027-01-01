@@ -1,0 +1,2 @@
+# The shell cannot read a hook with Windows line ends.
+pre-commit text eol=lf

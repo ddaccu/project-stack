@@ -16,12 +16,24 @@ def install(target):
     # Codex and Antigravity read .agents/skills, Claude Code reads .claude/skills. Plain copies: links break on Windows.
     jobs += [(f, target/place/"skills"/f.relative_to(HERE/"skills")) for place in (".agents", ".claude")
              for f in (HERE/"skills").rglob("*") if f.is_file()]
+    git = lambda *a: subprocess.run(["git", *a], cwd=target, capture_output=True, text=True)
+    target.mkdir(parents=True, exist_ok=True)
+    fresh = bool(git("rev-parse", "--is-inside-work-tree").returncode)
+    if fresh:
+        git("init", "-b", "main").check_returncode()
     kept, made = [], 0
     for source, goal in jobs:
         if "__pycache__" in source.parts or ".work" in source.parts:
             continue
         if goal.name == "gitignore.txt":
             goal = goal.with_name(".gitignore")
+        if goal.name == "gitattributes.txt":
+            if not fresh:
+                continue            # it would rewrite the line ends of a project that has its own ways
+            goal = goal.with_name(".gitattributes")
+        if goal.name == "AGENTS.md" and goal.exists() and goal.read_bytes() != source.read_bytes():
+            goal = target/"docs/AGENTS.example.md"
+            kept.append("AGENTS.md, a good example lies beside it in docs/AGENTS.example.md, delete it afterwards")
         if goal.exists():
             if goal.read_bytes() != source.read_bytes():
                 kept.append(goal.relative_to(target).as_posix())
@@ -29,9 +41,6 @@ def install(target):
         goal.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, goal)
         made += 1
-    git = lambda *a: subprocess.run(["git", *a], cwd=target, capture_output=True, text=True)
-    if git("rev-parse", "--is-inside-work-tree").returncode:
-        git("init", "-b", "main").check_returncode()
     hook = target/".githooks/pre-commit"
     hook.chmod(0o755)
     old = git("config", "core.hooksPath").stdout.strip()

@@ -35,6 +35,7 @@ python install.py C:\work\my_project
 | [docs/PROJECT.md](project/docs/PROJECT.md), [docs/NOW.md](project/docs/NOW.md) | Зачем проект и что сейчас. Меняется здесь, а не в начале чата |
 | [tools/check.py](project/tools/check.py) | Одна команда для всех проверок. Свои добавляются строкой в [checks.json](project/tools/checks.json) |
 | [tools/cache.py](project/tools/cache.py) | Показывает попадание в кеш, число вызовов и из-за чего кеш сорвался |
+| [tools/weight.py](project/tools/weight.py) | Находит, что утяжеляет проект: журналы в git, данные внутри кода, огромные файлы |
 | [tools/verify_docs.py](project/tools/verify_docs.py) | Не даёт началу чата разрастись, а заданию сослаться на файл, которого нет |
 | [tools/step.ps1](project/tools/step.ps1) | Отдаёт задание Codex, проверяет, один раз возвращает на починку. Только Windows |
 

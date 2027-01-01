@@ -2,5 +2,6 @@
   {"name": "documents", "run": "{python} tools/verify_docs.py", "files": "\\.md$|^tools/verify_docs", "when": "commit", "advice": "The lines above say which document and why."},
   {"name": "documents itself", "run": "{python} tools/verify_docs.py --self-test", "files": "^tools/verify_docs", "when": "commit", "advice": "It misses a planted mistake."},
   {"name": "gate itself", "run": "{python} tools/check.py --self-test", "files": "^tools/check\\.py$", "when": "commit", "advice": "Repair tools/check.py first, nothing else can be trusted."},
-  {"name": "cache meter itself", "run": "{python} tools/cache.py --self-test", "files": "^tools/cache", "when": "commit", "advice": "The log format changed or the meter is broken."}
+  {"name": "cache meter itself", "run": "{python} tools/cache.py --self-test", "files": "^tools/cache", "when": "commit", "advice": "The log format changed or the meter is broken."},
+  {"name": "weight itself", "run": "{python} tools/weight.py --self-test", "files": "^tools/weight", "when": "commit", "advice": "It misses a planted mistake."}
 ]

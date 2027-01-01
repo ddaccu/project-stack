@@ -44,13 +44,24 @@ def new_project(folder):
     git(new, "add", "-A")
     ok, said = git(new, "commit", "-m", "start")
     check(ok and "PASS" in said, "the hook runs at the first commit")
+    check("LF will be replaced" not in said, "no wall of warnings about line ends")
+    (new/"AGENTS.md").write_text("x\n"*300)
+    git(new, "add", "-A")
+    (new/"AGENTS.md").write_text("short\n")
+    ok, said = git(new, "commit", "-m", "sly")
+    check(not ok and "changed again after git add" in said, "the hook is not fooled by a good file beside a bad commit")
+    git(new, "reset", "-q", "--hard")
     (new/"docs/tasks/ready/x.md").write_text("Build `src/gone.py`.\n\nDone when it runs.\n", encoding="utf-8")
     git(new, "add", "-A")
     ok, said = git(new, "commit", "-m", "bad")
     check(not ok and "src/gone.py" in said, "the hook stops a task about a file nobody has")
+    git(new, "reset", "-q", "--hard")
+    copy = new.parent/"copy"
+    git(new.parent, "clone", "-q", "-c", "core.autocrlf=true", str(new), str(copy))
+    check(b"\r" not in (copy/".githooks/pre-commit").read_bytes(), "the hook keeps its line ends in a copy")
     (new/"AGENTS.md").write_text("mine", encoding="utf-8")
     ok, said = run(HERE, sys.executable, "install.py", str(new))
-    check(ok and (new/"AGENTS.md").read_text() == "mine" and "AGENTS.md" in said, "a second run overwrites nothing and names it")
+    check(ok and (new/"AGENTS.md").read_text() == "mine" and "AGENTS.md" in said and (new/"docs/AGENTS.example.md").exists(), "a second run overwrites nothing and names it")
 
 
 def old_project(folder):

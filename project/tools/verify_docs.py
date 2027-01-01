@@ -22,7 +22,7 @@ MADE = (".work/", "build/", "dist/")      # output, it need not exist
 
 
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b|\b\d{1,2}\.\d{1,2}\.20\d\d\b")
-LONGEST = 120
+LONGEST = 100
 
 
 def start(root):
@@ -35,15 +35,24 @@ def start(root):
         seen.add(path)
         text = path.read_text(encoding="utf-8")
         lines += len(text.splitlines())
-        bad += [f"{path.name}: the date {d} does not belong into the fixed start, docs/NOW.md is for that" for d in DATE.findall(text)]
+        dates = DATE.findall(text)
+        if dates:
+            bad.append(f"{path.name}: {len(dates)} dates in the fixed start, such as {dates[0]}. What changes belongs into docs/NOW.md")
         todo += [path.parent/name for name in re.findall(r"(?:^|\s)@([\w./-]+\.\w+)", re.sub(r"```.*?```|`[^`]*`", "", text, flags=re.S))]
     if lines > LONGEST:
-        bad.append(f"AGENTS.md and CLAUDE.md load {lines} lines into every chat, {LONGEST} are enough. Move details to docs/ and name the file")
+        bad.append(f"AGENTS.md and CLAUDE.md load {lines} lines into every chat, {LONGEST} are the limit. Move details to docs/ and name the file")
     return bad
 
 
+def copies(root):
+    """Codex reads .agents/skills, Claude Code .claude/skills. Who changes one has to change the other."""
+    a, b = ({f.relative_to(root/place).as_posix(): f.read_bytes().replace(b"\r\n", b"\n") for f in (root/place).rglob("*") if f.is_file()}
+            for place in (".agents/skills", ".claude/skills"))
+    return [f"skills: {name} differs between .agents/skills and .claude/skills" for name in sorted(a.keys() & b.keys()) if a[name] != b[name]]
+
+
 def check(root):
-    bad = start(root)
+    bad = start(root)+copies(root)
     ready = sorted((root/"docs/tasks/ready").glob("*.md"))
     for path in ready:
         text = path.read_text(encoding="utf-8")
@@ -84,6 +93,12 @@ def self_test():
     starts = {"a short start": ("Rules\n", "", None), "a start too long": (long, "", "every chat"), "a date in the start": (dated, "", "fixed start"),
               "an import counts too": ("see @docs/more.md\n", long, "every chat"), "a path does not": ("see `docs/more.md`\n", long, None)}
     missed = []
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        for place, text in ((".agents", "one"), (".claude", "two")):
+            (root/place/"skills/x").mkdir(parents=True)
+            (root/place/"skills/x/SKILL.md").write_text(text)
+        missed += [] if any("differs" in f for f in check(root)[0]) else ["two copies of a skill that differ"]
     for title, (agents, more, expected) in starts.items():
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -103,7 +118,7 @@ def self_test():
             found = check(root)[0]
             ok = not found if expected is None else any(expected in f for f in found)
             missed += [] if ok else [f"{title}: {found}"]
-    print("\n".join("MISSED "+m for m in missed) or f"PASS: document check self-test, {len(wrecks)+len(starts)} trials")
+    print("\n".join("MISSED "+m for m in missed) or f"PASS: document check self-test, {len(wrecks)+len(starts)+1} trials")
     return not missed
 
 
@@ -112,5 +127,9 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(not self_test())
     problems, count = check(ROOT)
+    for name in ("AGENTS.md", "docs/PROJECT.md"):
+        gaps = len(GAP.findall((ROOT/name).read_text(encoding="utf-8"))) if (ROOT/name).exists() else 0
+        if gaps:
+            print(f"NOTE {name} still has {gaps} gaps of the template")
     print("\n".join(problems+[f"{count} tasks ready, {len(problems)} problems"]))
     sys.exit(bool(problems))
