@@ -14,7 +14,7 @@ from itertools import groupby
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MADE = re.compile(r"(^|/)(Binaries|Intermediate|Saved|DerivedDataCache|Library|Temp|obj|node_modules|dist|build|out|target|__pycache__|\.venv|coverage)/|\.(log|tmp|pyc|map|min\.js|min\.css)$")
+MADE = re.compile(r"(^|/)(Binaries|Intermediate|Saved|DerivedDataCache|node_modules|__pycache__|\.venv)/|^(Library|Temp|obj|dist|build|out|target|coverage)/|\.(log|tmp|pyc|map|min\.js|min\.css)$")
 LOCK = re.compile(r"(^|/)(package-lock\.json|[\w.-]+\.lock|[\w.-]+lock\.ya?ml)$")
 DATA = re.compile(r"\.(csv|tsv|json|jsonl|xml|svg|ya?ml|txt|po)$")
 LONG, SAME = 800, 25
@@ -45,11 +45,11 @@ def weigh(files):
 def self_test():
     say = lambda text: text.encode()
     files = [("src/a.py", say("import os\nprint(1)\n"*20)), ("Saved/Logs/x.log", say("x")), ("src/items.cpp", say("\n".join(f'Add("item_{i}", {i});' for i in range(60)))),
-                   ("src/big.py", say("\n".join("abcdefghij"[i % 10]*(i % 7+1) for i in range(900)))), ("data/prices.csv", say("a;1\n"*2000)), ("pic.png", b"\0"*99)]
+                   ("src/big.py", say("\n".join("abcdefghij"[i % 10]*(i % 7+1) for i in range(900)))), ("data/prices.csv", say("a;1\n"*2000)), (".claude/skills/build/SKILL.md", say("x")), ("build/app.js", say("x")), ("pic.png", b"\0"*99)]
     found = weigh([(name, len(data), lambda n, d=data: d if n < 0 else d[:n]) for name, data in files])
     kinds = sorted((kind, text.split()[0]) for kind, _, text in found)
-    ok = kinds == [("LONG", "src/big.py"), ("OUTPUT", "Saved/Logs/x.log"), ("REPEATED", "src/items.cpp")]
-    print("PASS: weight self-test, 6 files" if ok else f"MISSED {kinds}")
+    ok = kinds == [("LONG", "src/big.py"), ("OUTPUT", "Saved/Logs/x.log"), ("OUTPUT", "build/app.js"), ("REPEATED", "src/items.cpp")]
+    print("PASS: weight self-test, 8 files" if ok else f"MISSED {kinds}")
     return ok
 
 
